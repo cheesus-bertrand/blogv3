@@ -1,0 +1,27 @@
+{% extends 'base.twig' %}
+
+{% block title %}Edit Comment - Basic Blog{% endblock %}
+
+{% block content %}
+	
+	{% if message is not empty %}
+		<p class="alert-{{ message.type }}">{{ message.text }}</p>
+	{% endif %}
+
+	<div class="form-area">
+		<h2>{{ title }}</h2> 
+		
+		<form method="POST" action="{{ base }}comment/update/{{ commentData.id }}">
+			
+			<textarea name="comment_text" 
+					  placeholder="Your Comment..." 
+					  rows="5" 
+					  required>{{ commentData.comment_text }}</textarea>
+
+			<button type="submit">Save Changes</button>
+		</form>
+		
+		<p><a href="{{ base }}" class="back-link">Cancel Edit</a></p>
+	</div>
+	
+{% endblock %}

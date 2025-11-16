@@ -1,0 +1,50 @@
+{% extends 'base.twig' %}
+
+{% block content %}
+
+<div class="login-container">
+	<h1 class="page-title">User Login</h1>
+
+	{% if message is not empty %}
+		<div class="message-alert message-{{ message.type }}">
+			<span class="alert-text">{{ message.text }}</span>
+		</div>
+	{% endif %}
+
+	<div class="login-card">
+		<form method="POST" action="{{ base }}login" class="login-form">
+			
+			<div class="form-group">
+				<label for="username" class="form-label">Username</label>
+				<input 
+					type="text" 
+					id="username" 
+					name="username" 
+					class="form-input"
+					value="{{ data.username|default('') }}" 
+					required>
+			</div>
+			
+			<div class="form-group">
+				<label for="password" class="form-label">Password</label>
+				<input 
+					type="password" 
+					id="password" 
+					name="password" 
+					class="form-input"
+					required>
+			</div>
+			
+			<button type="submit" class="btn btn-primary">
+				Log In
+			</button>
+		</form>
+	</div>
+	
+	<p class="registration-prompt">
+		Don't have an account? <a href="{{ base }}user/create" class="link-secondary">Register here</a>
+	</p>
+</div>
+
+
+{% endblock %}

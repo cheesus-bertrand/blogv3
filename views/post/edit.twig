@@ -1,0 +1,43 @@
+{% extends 'base.twig' %}
+
+{% block title %}Edit Post: {{ postData.title }} - Basic Blog{% endblock %}
+
+{% block content %}
+	
+	{% if message is not empty %}
+		<p class="alert-{{ message.type }}">{{ message.text }}</p>
+	{% endif %}
+
+	<div class="form-area">
+		<h2>{{ title }}</h2> 
+		
+		<form method="POST" action="{{ base }}post/update/{{ postData.id }}">
+		   
+			<input type="text" 
+				   name="title" 
+				   placeholder="Post Title" 
+				   required 
+				   value="{{ postData.title }}">
+			
+			<textarea name="content" 
+					  placeholder="Post Content..." 
+					  rows="10" 
+					  required>{{ postData.content }}</textarea>
+			
+			<select name="category_id" required>
+				<option value="">Category</option>
+				{% for category in allCategories %}
+					<option value="{{ category.id }}" 
+							{% if category.id == postData.category_id %}selected{% endif %}>
+						{{ category.name }}
+					</option>
+				{% endfor %}
+			</select>
+
+			<button type="submit">Save Changes</button>
+		</form>
+		
+		<p><a href="{{ base }}" class="back-link">Cancel</a></p>
+	</div>
+	
+{% endblock %}

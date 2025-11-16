@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<title>{% block title %}Basic Blog{% endblock %}</title>
+	<link rel="stylesheet" href="{{ asset }}assets/style.css"> 
+</head>
+<body>
+	<div class="container">
+		<header>
+			<h1 class="site-title"><a href="{{ base }}">Basic Blog</a></h1>
+			
+			<nav class="main-nav">
+				{% if auth.is_logged_in %}
+					<span class="welcome-message">Welcome, {{ auth.username }}!</span>
+								
+					{% if 'activity_log_view' in auth.permissions %}
+						<a href="{{ base }}activitylog" class="nav-link">Activity Log</a>
+					{% endif %}
+
+					<a href="{{ base }}logout" class="nav-link logout-link">Logout</a>
+				{% else %}
+					<a href="{{ base }}login" class="nav-link login-link">Login</a>
+				{% endif %}
+			</nav>
+		</header>
+
+		{% block content %}{% endblock %}
+		
+		<footer>
+			&copy; {{ "now"|date("Y") }} Basic Blog. All rights reserved.
+		</footer>
+	</div>
+</body>
+</html>

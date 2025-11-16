@@ -1,0 +1,113 @@
+{% extends 'base.twig' %}
+
+{% block content %}
+	
+	{% if message is not empty %}
+		<p class="alert alert-{{ message.type }}">{{ message.text }}</p>
+	{% endif %}
+	
+	<h2 class="section-heading">Recent Posts</h2>
+	
+	{% if posts is not empty %}
+		<div class="post-list">
+			{% for post in posts %}
+				{% set authorName = userLookup[post.user_id] ?? 'Unknown Author' %}
+				{% set categoryName = categoryLookup[post.category_id] ?? 'Unknown Category' %}
+				
+				<div class="post-card">
+					<h3 class="post-title"><a href="{{ base }}post/show/{{ post.id }}">{{ post.title }}</a></h3>
+					
+					<div class="post-meta">
+						By {{ authorName }} | 
+						Category: {{ categoryName }} | 
+						Published on: {{ post.created_at|date('Y-m-d') }}
+					</div>
+
+					<p class="post-content-preview">{{ post.content }}... <a href="{{ base }}post/show/{{ post.id }}" class="read-more-link">Read More</a></p>
+					
+					<div class="actions post-actions">
+						{# Comment Creation Check #}
+						{% if 'comment_create' in auth.permissions %}
+							<a href="{{ base }}comment/create/{{ post.id }}" class="action-link">Add a Comment</a>
+						{% endif %}
+						
+						{# Post Edit Check: All OR (Own AND Is Author) #}
+						{% set isPostAuthor = auth.user_id is not empty and auth.user_id == post.user_id %}
+						{% if 'post_edit_all' in auth.permissions or ('post_edit_own' in auth.permissions and isPostAuthor) %}
+							<a href="{{ base }}post/edit/{{ post.id }}" class="action-link edit-link">Edit</a>
+						{% endif %}
+						
+						{# Post Delete Check: All OR (Own AND Is Author) #}
+						{% if 'post_delete_all' in auth.permissions or ('post_delete_own' in auth.permissions and isPostAuthor) %}
+							<a href="{{ base }}post/delete/{{ post.id }}" class="action-link delete-link">Delete</a>
+						{% endif %}
+					</div>
+					
+					<div class="comment-section">
+						<h4 class="comment-section-heading">Comments</h4>
+						
+						{% if post.comments is not empty %}
+							{% for comment in post.comments %}
+								{% set commenterName = userLookup[comment.user_id] ?? 'Unknown User' %}
+								{% set isCommentAuthor = auth.user_id is not empty and auth.user_id == comment.user_id %}
+
+								<div class="comment-card">
+									<p class="commenter-name">[ {{ commenterName }} ]</p>
+									<p class="comment-text">{{ comment.comment_text|nl2br }}</p>
+									<small class="comment-date">on {{ comment.created_at|date('Y-m-d H:i') }}</small>
+									
+									<div class="actions comment-actions">
+										{# Comment Edit Check #}
+										{% if 'comment_edit_all' in auth.permissions or ('comment_edit_own' in auth.permissions and isCommentAuthor) %}
+											<a href="{{ base }}comment/edit/{{ comment.id }}" class="action-link edit-link">Edit</a>
+										{% endif %}
+										
+										{# Comment Delete Check #}
+										{% if 'comment_delete_all' in auth.permissions or ('comment_delete_own' in auth.permissions and isCommentAuthor) %}
+											<a href="{{ base }}comment/delete/{{ comment.id }}" class="action-link delete-link">Delete</a>
+										{% endif %}
+									</div>
+								</div>
+							{% endfor %}
+						{% else %}
+							<small class="no-comments-message">No comments yet. Be the first!</small>
+						{% endif %}
+					</div>
+				</div>
+			{% endfor %}
+		</div>
+	{% else %}
+		<p class="no-posts-message">No posts found. Use the form below to create one!</p>
+	{% endif %}
+
+	{# Post Creation Form - Only show if user has 'post_create' permission #}
+	{% if 'post_create' in auth.permissions %}
+		<div class="form-area create-post-form">
+			<h2 class="section-heading">Create a New Post</h2>
+			<form method="POST" action="{{ base }}post/store" class="post-form">
+				
+				<input type="text" name="title" placeholder="Post Title" required class="form-input">
+				
+				<textarea name="content" placeholder="Post Content..." rows="8" required class="form-textarea"></textarea>
+				
+				{# Hidden field for user_id - pulled from the authenticated session for security #}
+				<input type="hidden" name="user_id" value="{{ auth.user_id }}">
+
+				<select name="category_id" required class="form-select">
+					<option value="">Select Category</option>
+					{% for category in categories %}
+						<option value="{{ category.id }}">
+							{{ category.name }}
+						</option>
+					{% endfor %}
+				</select>
+
+				<button type="submit" class="form-button">Publish Post</button>
+			</form>
+		</div>
+	{% elseif auth.is_logged_in %}
+		<p class="no-permission-message">You do not have permission to create new posts.</p>
+	{% else %}
+		<p class="login-prompt-message">Please <a href="{{ base }}login" class="login-link">log in</a> to create a new post.</p>
+	{% endif %}
+{% endblock %}

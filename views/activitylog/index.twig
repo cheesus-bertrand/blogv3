@@ -1,0 +1,71 @@
+{% extends 'base.twig' %}
+
+{% block content %}
+
+{% if message is not empty %}
+	<p class="alert alert-{{ message.type }}">{{ message.text }}</p>
+{% endif %}
+
+<h2 class="section-heading">{{ title }}</h2>
+
+{% if logs is not empty %}
+    
+    {% set userLookup = {} %}
+    {% for user in users %}
+        {% set userLookup = userLookup|merge({ (user.id): user }) %}
+    {% endfor %}
+
+	<div class="activity-log-wrapper">
+        <table class="activity-table">
+            <thead>
+                <tr>
+                    <th class="table-header log-id-col">ID</th>
+                    <th class="table-header log-timestamp-col">Timestamp</th>
+                    <th class="table-header log-user-col">User</th>
+                    <th class="table-header log-ip-col">IP Address</th>
+                    <th class="table-header log-page-col">Page Visited</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for log in logs %}
+                {% set full_user = userLookup[log.user_id] ?? null %}
+                
+                <tr class="table-row">
+                    <td class="table-cell log-id">{{ log.id }}</td>
+                    
+                    <td class="table-cell log-timestamp">
+                        {{ log.timestamp|date('Y-m-d H:i:s') }}
+                    </td>
+
+                    <td class="table-cell log-user">
+                        {% if log.user_id %}
+                            <div class="logged-in-user">
+                                <strong>{{ log.username }}</strong>
+                                <small>(ID: {{ log.user_id }})</small>
+                                {% if full_user and full_user.email %}
+                                    <div class="user-detail-line">Email: {{ full_user.email }}</div>
+                                {% endif %}
+                            </div>
+                        {% else %}
+                            <span class="guest-label">GUEST</span>
+                            <span class="guest-username"> ({{ log.username }})</span>
+                        {% endif %}
+                    </td>
+
+                    <td class="table-cell log-ip">
+                        {{ log.ip_address }}
+                    </td>
+
+                    <td class="table-cell log-page">
+                        <code>{{ log.page_visited }}</code>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+	<p class="no-activity-message">No activity records found.</p>
+{% endif %}
+
+{% endblock %}
